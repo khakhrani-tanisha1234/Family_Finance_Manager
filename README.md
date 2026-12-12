@@ -1,40 +1,48 @@
-# 💹 FinSight AI – Intelligent Financial Analyst
+# Family Finance Manager
 
-Local Streamlit app: upload (or type in) transactions → clean them → analyze → chat with an AI analyst.
-No database, no cloud needed.
+A lightweight, browser-based family finance tracker. The app is implemented in
+`fd-manager.html` and runs locally without a backend, build step, or JavaScript
+dependencies.
 
-## Run
+## Features
+
+- Track fixed deposits, including maturity dates, estimated maturity amounts,
+  maturity alerts, and attached advice documents.
+- Record personal assets with purchase and current values.
+- Track income and expenses by category, month, and family member.
+- View monthly and yearly totals, net savings, recent entries, and dashboard
+  summaries.
+- Search, filter, view, edit, and delete entries.
+
+## Run locally
+
+Clone the repository, then start a local static web server from its directory:
+
 ```bash
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+git clone https://github.com/khakhrani-tanisha1234/Family_Finance_Manager.git
+cd Family_Finance_Manager
+python -m http.server 8000
 ```
 
-Optional Gemini agent (PowerShell): set your key in the terminal before starting the app:
-```powershell
-$env:GEMINI_API_KEY = "your-gemini-api-key"
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-The model defaults to `gemini-2.5-flash`; override it with `FINSIGHT_MODEL`. Without a Gemini key, the rule-based agent answers using the same analysis functions.
+Open <http://localhost:8000/fd-manager.html> in your browser. On Windows, use
+`py -m http.server 8000` if `python` is not available. You can also open
+`fd-manager.html` directly, but using a local server gives the browser a
+consistent origin for storing data.
 
-## Input
-CSV with `date, description, amount` (aliases such as "Transaction Date", "Details", "Debit/Credit" columns are mapped).
-Optional `type` (Income/Expense) and `category` columns. Sign convention (negative = expense, or positive = expense for credit cards) is auto-detected or selectable.
-You can also add transactions with the form in **Data & Add Entries**.
+No packages need to be installed to run the HTML app.
 
-## Editable rules
-`category_rules.json` maps categories → keywords (edit the file or use the **Category Rules** tab). Longest matching keyword wins; unmatched → *Other*.
+## Data and privacy
 
-## Layout
-```
-app.py              UI            src/etl.py         extract/clean/transform
-src/categorizer.py  rules         src/analytics.py   KPIs, anomalies, budgets, advice
-src/tools.py        agent tools   src/agent.py       LLM + rule-based agent
-src/charts.py       Plotly        src/generate_sample.py  sample data
-```
+Entries are saved in the browser's `localStorage`; they are not sent to a
+server. Data is specific to the browser profile and device, is not synchronized
+or backed up, and may be deleted if browser storage is cleared. FD advice files
+are stored in the same browser storage, which has limited capacity; large files
+may prevent saving an entry. Do not rely on this app as the only copy of
+important financial records.
 
-## Notes / limitations
-- Amounts assume US number format (`1,234.56`). Budgets are monthly and kept per session.
-- Anomalies: robust z-score (median/MAD) per category; recurring charges excluded.
-- Card-payment lines ("Payment Thank You", autopay) are excluded as transfers.
-- Not financial advice.
+## Repository note
+
+The repository also contains `app.py` and `requirements.txt` for a Streamlit
+app, but `app.py` imports modules from `src/`, which is not present in this
+checkout. As a result, `streamlit run app.py` will fail until those modules are
+added. The Streamlit dependencies are not needed for `fd-manager.html`.
